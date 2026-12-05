@@ -168,8 +168,10 @@ class ManajerObat:
         tanggal = datetime.strptime(obat["kadaluarsa"], validasi.FORMAT_TANGGAL).date()
         sisa_hari = (tanggal - date.today()).days
        
+        if sisa_hari < 0:
+            return "kadaluarsa"       
         if  sisa_hari <= BATAS_HARI:
-            return "kadaluarsa"
+            return "mendekati"
         if obat["stok"] <= BATAS_STOK:
             return "menipis"
         return "aman"

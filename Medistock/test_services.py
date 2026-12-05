@@ -7,6 +7,7 @@ Jalankan dari folder Medistock dengan perintah: python test_services.py
 import os
 import unittest
 
+from datetime import date, timedelta
 from medistock import storage
 from medistock.services import ManajerObat
 
@@ -71,6 +72,18 @@ class TestManajerObat(unittest.TestCase):
         """Total stok (pakai *args) harus 120 + 200 + 60 = 380."""
         self.assertEqual(self.manajer.total_stok(), 380)
 
+    def test_status_obat(self):
+        """Status obat harus sesuai sisa hari kadaluarsa dan jumlah stok."""
+        hari_ini = date.today()
+        lewat = {"stok": 100, "kadaluarsa": str(hari_ini - timedelta(days=1))}
+        dekat ={"stok": 100, "kadaluarsa": str(hari_ini + timedelta(days=30))}
+        menipis = {"stok": 10, "kadaluarsa": str(hari_ini + timedelta(days=365))}
+        aman = {"stok": 100, "kadaluarsa": str(hari_ini + timedelta(days=365))}
+        
+        self.assertEqual(self.manajer.status_obat(lewat), "kadaluarsa")
+        self.assertEqual(self.manajer.status_obat(dekat), "mendekati")
+        self.assertEqual(self.manajer.status_obat(menipis),"menipis")
+        self.assertEqual(self.manajer.status_obat(aman), "aman")
 # uji test
 if __name__ == "__main__":
     unittest.main()

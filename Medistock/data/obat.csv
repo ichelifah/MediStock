@@ -5,7 +5,7 @@ OB003,Ibuprofen 400mg,Analgesik,8000,85,2027-11-20
 OB004,Cetirizine 10mg,Antihistamin,7000,40,2027-06-10
 OB005,Omeprazole 20mg,Antasida,15000,35,2027-01-05
 OB006,Vitamin C 500mg,Vitamin,3000,200,2028-02-28
-OB007,Ciprofloxacin 500mg,Antibiotik,18000,25,2026-12-31
+OB007,Ciprofloxacin 500mg,Antibiotik,18000,25,2026-12-3
 OB008,Loratadine 10mg,Antihistamin,9000,50,2027-09-14
 OB009,Antasida Doen,Antasida,4000,150,2027-04-22
 OB010,Asam Mefenamat 500mg,Analgesik,6000,90,2027-07-07
@@ -16,3 +16,6 @@ OB014,Dexamethasone 0.5mg,Kortikosteroid,2500,70,2027-10-30
 OB015,Salbutamol 2mg,Bronkodilator,3500,55,2027-05-25
 OB016,Metil,Antibiotik,5000,100,2027-08-27
 OB017,Gom,Analgesik,15000,30,2026-12-08
+0B018,Bodreks 600 mg,Analgesik,10000,50,2027-12-08
+0B019,IbuPropen,Analgesik,20000,50,2027-12-08
+OB020,Cefixmi 20mg,Antibiotik,20000,50,2027-2-12

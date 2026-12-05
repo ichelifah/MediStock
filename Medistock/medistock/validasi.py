@@ -1,5 +1,5 @@
-"""
-Modul validasi.py
+""""
+Modul validassi.py
 Berisi fungsi-fungsi untuk mengecek input data obat.
 Kalau input tidak valid, fungsi akan memunculkan error dengan raise ValueError.
 """

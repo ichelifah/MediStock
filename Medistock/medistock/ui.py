@@ -11,12 +11,22 @@ from medistock.services import ManajerObat
 
 KOLOM = ("id", "nama", "kategori", "harga", "stok", "kadaluarsa")
 JUDUL_KOLOM = {
+   
     "id": "ID",
     "nama": "Nama",
     "kategori": "Kategori",
     "harga": "Harga",
     "stok": "Stok",
     "kadaluarsa": "Kadaluarsa (YYYY-MM-DD)",
+}
+
+KOLOM_TABEL = KOLOM + ("status",)
+    
+TEKS_STATUS ={
+    "kadaluarsa": "Kadaluarsa",
+    "mendekati" : "Mendekati kadaluarsa",
+    "menipis" : "Stok menipis",
+    "aman" : "Aman",
 }
  
 WARNA_UTAMA = "#2563A8"
@@ -28,8 +38,9 @@ WARNA_TEKS = "#1F2A3A"
 WARNA_TEKS_REDUP = "#4A5F7A"
 WARNA_MERAH = "#A32D2D"
 WARNA_BARIS_BELANG = "#E6EEF8"
-WARNA_STOK_MENIPIS = "#FAEEDA"
+WARNA_STOK_MENIPIS = "#FFD680"
 WARNA_KADALUARSA = "#F7C1C1"
+WARNA_MENDEKATI ="#FFF1A6"
 
 FONT = "Segoe UI"
 
@@ -118,19 +129,23 @@ class AplikasiMedistock:
         frame = ttk.Frame(self.root)
         frame.pack(fill="both", expand=True, padx=10,pady=5)
 
-        self.tabel = ttk.Treeview(frame, columns=KOLOM, show="headings")
-        lebar = {"id": 70, "nama": 220, "kategori": 130, "harga": 100, "stok": 70, "kadaluarsa": 110}
+        self.tabel = ttk.Treeview(frame, columns=KOLOM_TABEL, show="headings")
+        lebar = {"id": 60, "nama": 200, "kategori": 120, "harga": 90, "stok": 60, 
+                 "kadaluarsa": 100, "status":160}
         posisi = {"id": "w", "nama": "w", "kategori": "w",
-                  "harga": "e", "stok": "center", "kadaluarsa": "center"}
-        for kolom in KOLOM:
-            judul = JUDUL_KOLOM[kolom].replace(" (YYYY-MM-DD)", "")
+                  "harga": "e", "stok": "center", "kadaluarsa": "center", "status": "w"}
+        for kolom in KOLOM_TABEL:
+            if kolom == "status":
+                judul = "Status"
+            else:
+                judul = JUDUL_KOLOM[kolom].replace(" (YYYY-MM-DD)", "")
             self.tabel.heading(kolom, text=judul, anchor=posisi[kolom])
             self.tabel.column(kolom, width=lebar[kolom], anchor=posisi[kolom])
 
         self.tabel.tag_configure("belang", background=WARNA_BARIS_BELANG)
         self.tabel.tag_configure("menipis", background=WARNA_STOK_MENIPIS)
         self.tabel.tag_configure("kadaluarsa", background=WARNA_KADALUARSA)
-        
+        self.tabel.tag_configure("mendekati", background=WARNA_MENDEKATI)
         scrollbar = ttk.Scrollbar(frame, orient="vertical", command=self.tabel.yview)
         self.tabel.configure(yscrollcommand=scrollbar.set)
         self.tabel.pack(side="left", fill="both", expand=True)
@@ -148,17 +163,18 @@ class AplikasiMedistock:
 
         for nomor in range(len(daftar_obat)):
             obat = daftar_obat[nomor]
-            self.tabel.insert("", "end", tags=(self.tag_baris(obat, nomor),), values=(
+            status = self.manajer.status_obat(obat)
+            self.tabel.insert("", "end", tags=(self.tag_baris(status, nomor),), values=(
                 obat["id"], obat["nama"], obat["kategori"],
-                format_rupiah(obat["harga"]), obat["stok"], obat["kadaluarsa"]
+                format_rupiah(obat["harga"]), obat["stok"], obat["kadaluarsa"],
+                TEKS_STATUS[status]
             ))
 
         self.perbarui_total()
         self.input["kategori"].config(values=self.daftar_kategori())
 
-    def tag_baris(self, obat, nomor):
+    def tag_baris(self, status, nomor):
         """Memilih warna baris : merah kalau kadaluarsa dekat, kuning kalau stok menipis, sisanya belang."""
-        status = self.manajer.status_obat(obat)
         if status != "aman":
             return status
         if nomor % 2 == 1:
@@ -181,9 +197,21 @@ class AplikasiMedistock:
 
     def buat_label_total(self):
         """Membuat label untuk menampilkan total stok dan nilai inventaris."""
-        self.label_total = ttk.Label(self.root, font=("Arial", 11, "bold"))
-        self.label_total.pack(anchor="w", padx=10, pady=(0, 10))
-
+        frame = ttk.Frame(self.root)
+        frame.pack(fill="x", padx=10, pady=(0, 10))
+       
+        self.label_total = ttk.Label(frame, font=("Arial", 11, "bold"))
+        self.label_total.pack(side="left")
+    
+        keterangan =[
+            (WARNA_KARTU, "Aman"),
+            (WARNA_STOK_MENIPIS, "Stok menipis"),
+            (WARNA_MENDEKATI, " Mendekati kadaluarsa"),
+            (WARNA_KADALUARSA, "Kadaluarsa"),
+        ]
+        for warna, teks in keterangan:
+            ttk.Label(frame, text=teks + "    ").pack(side="right")
+            tk.Label(frame, bg=warna, width=2, relief="solid", borderwidth=1).pack(side="right", padx=(0, 4))
 
     def perbarui_total(self):
         """Menghitung ulang total stok dan nilai inventaris, lalu menampilkannya."""

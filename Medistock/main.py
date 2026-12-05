@@ -1,6 +1,6 @@
 """
 File main.py
-Titik masuk aplikasi medistock. Jalankan dari folder Medistock dengan: python main.py
+Titik masuk aplikasi medistock. Jalankan dari folder Medistock dengan: python app.py
 """
 
 import tkinter as tk
